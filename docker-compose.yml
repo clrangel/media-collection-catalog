@@ -45,6 +45,20 @@ services:
       - service-registry
     restart: unless-stopped
 
+  postgres-user:
+    image: postgres:17.5
+    container_name: postgres-user
+    environment:
+      POSTGRES_DB: user_service_db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_user_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
 
 volumes:
   postgres_catalog_data:
+  postgres_user_data:
