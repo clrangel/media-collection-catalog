@@ -7,3 +7,20 @@ services:
     ports:
       - "8081:8081"
     restart: unless-stopped
+
+  postgres-catalog:
+    image: postgres:17.5
+    container_name: postgres-catalog
+    environment:
+      POSTGRES_DB: collection_catalog_db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_catalog_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+
+volumes:
+  postgres_catalog_data:
