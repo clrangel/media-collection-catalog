@@ -83,7 +83,8 @@ As tecnologias utilizadas no desenvolvimento do projeto foram escolhidas com foc
 ### Ferramentas de Desenvolvimento
 
 * **Git / GitHub** — Controle de versão e hospedagem do código-fonte.
-* **Docker** — Tecnologia utilizada para futura containerização das aplicações e padronização do ambiente.
+* **Docker** — Utilizado para containerização dos microsserviços e dos bancos de dados, permitindo padronizar e facilitar a execução do ambiente.
+* **Docker Compose** — Utilizado para orquestrar os containers da aplicação, gerenciando serviços, dependências, portas, redes e volumes persistentes.
 * **IntelliJ IDEA** — Ambiente de desenvolvimento utilizado.
 * **Postman** — Testes e validação das APIs REST.
 * **Swagger / OpenAPI** — Documentação e testes dos endpoints da API.
@@ -96,7 +97,7 @@ As tecnologias utilizadas no desenvolvimento do projeto foram escolhidas com foc
 * **Spring Security** — Framework utilizado para autenticação e proteção dos recursos.
 * **OAuth2 Resource Server** — Configuração utilizada para validação e proteção dos endpoints através de tokens JWT.
 * **JWT** — Autenticação baseada em tokens utilizada para identificação dos usuários entre os serviços.
-* **OpenFeign** — Comunicação síncrona entre serviços prevista para a evolução da arquitetura.
+* **OpenFeign** — Comunicação síncrona entre serviços.
 
 ### Mensageria
 
@@ -127,12 +128,116 @@ Evoluções e etapas do projeto:
 - [ ] Implementação do API Gateway.
 - [x] Comunicação entre serviços utilizando OpenFeign.
 - [x] Comunicação assíncrona entre serviços utilizando RabbitMQ.
-- [ ] Containerização da aplicação utilizando Docker.
+- [x] Containerização dos microsserviços utilizando Docker.
+- [x] Orquestração dos serviços e bancos de dados utilizando Docker Compose.
 - [ ] Orquestração dos serviços utilizando Kubernetes.
 
 ---
 
 ## 🚀 Como executar a aplicação
+
+### 🚀 DOCKER COMPOSE - FORMA RECOMENDADA
+
+#### Pré-requisitos
+
+Antes de executar o projeto, certifique-se de possuir:
+
+* **Git** — Para clonar o repositório.
+* **Docker Desktop** — Para executar os containers.
+* **Docker Compose** — Utilizado para orquestrar os serviços da aplicação.
+
+### Clonando o repositório
+
+```bash
+git clone https://github.com/clrangel/media-collection-catalog.git
+```
+
+Acesse o diretório:
+
+```bash
+cd media-collection-catalog
+```
+
+### Configuração das variáveis de ambiente
+
+Na raiz do projeto, crie um arquivo `.env` para configurar as credenciais e informações utilizadas pelos serviços.
+
+O arquivo deve conter as seguintes variáveis:
+
+```properties
+# PostgreSQL
+POSTGRES_USER=SEU_USUARIO
+POSTGRES_PASSWORD=SUA_SENHA
+
+# JWT
+JWT_SECRET=SUA_CHAVE_SECRETA_JWT
+
+# RabbitMQ (CloudAMQP)
+RABBITMQ_USERNAME=SEU_USUARIO_RABBITMQ
+RABBITMQ_PASSWORD=SUA_SENHA_RABBITMQ
+RABBITMQ_VHOST=SEU_VHOST
+
+# E-mail (Gmail SMTP)
+MAIL_USERNAME=SEU_EMAIL
+MAIL_PASSWORD=SUA_SENHA_DE_APP_GMAIL
+```
+
+> **Importante:** O arquivo `.env` contém informações sensíveis e não deve ser enviado ao repositório. As variáveis devem ser configuradas antes da inicialização dos containers.
+
+### Executando com Docker Compose
+
+Na raiz do projeto, execute:
+
+```bash
+docker compose up -d --build
+```
+
+Esse comando realiza a construção das imagens e inicializa os containers dos microsserviços e dos bancos de dados.
+
+Para verificar o estado dos containers:
+
+```bash
+docker compose ps
+```
+
+Para acompanhar os logs:
+
+```bash
+docker compose logs -f
+```
+
+Para interromper os containers:
+
+```bash
+docker compose down
+```
+
+### Serviços disponíveis
+
+Após a inicialização, os serviços estarão disponíveis nos seguintes endereços:
+
+| Serviço | Endereço |
+|---|---|
+| Media Catalog Service | http://localhost:8080 |
+| User Service | http://localhost:8082 |
+| Service Registry (Eureka) | http://localhost:8081 |
+
+A interface do Eureka pode ser acessada em:
+
+```text
+http://localhost:8081
+```
+
+### Bancos de dados
+
+Cada microsserviço possui seu próprio banco de dados PostgreSQL, executado em um container independente:
+
+* `collection_catalog_db` — utilizado pelo Media Catalog Service.
+* `user_service_db` — utilizado pelo User Service.
+
+Os dados são persistidos através de volumes Docker, permitindo sua preservação mesmo após a remoção dos containers.
+
+### 🚀 Execução local (Spring Boot) FORMA ALTERNATIVA
 
 ### Pré-requisitos
 
@@ -175,17 +280,55 @@ Acesse o diretório:
 cd media-collection-catalog
 ```
 
-### Executando a aplicação
+#### Executando os microsserviços
 
-#### Windows
+Cada microsserviço deve ser iniciado individualmente, em um terminal separado.
+
+**1. Service Registry**
+
+Windows:
 
 ```bash
-mvnw.cmd spring-boot:run
+cd service-registry
+.\mvnw.cmd spring-boot:run
 ```
 
-#### Linux/Mac
+Linux/Mac:
 
 ```bash
+cd service-registry
+./mvnw spring-boot:run
+```
+
+**2. User Service**
+
+Windows:
+
+```bash
+cd user-service
+.\mvnw.cmd spring-boot:run
+```
+
+Linux/Mac:
+
+```bash
+cd user-service
+./mvnw spring-boot:run
+```
+
+**3. Media Catalog Service**
+
+Windows:
+
+```bash
+cd media-catalog-service
+.\mvnw.cmd spring-boot:run
+```
+
+Linux/Mac:
+
+```bash
+cd media-catalog-service
 ./mvnw spring-boot:run
 ```
 
